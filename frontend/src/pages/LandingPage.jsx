@@ -24,7 +24,7 @@ export default function LandingPage() {
       <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-rose-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
       <div className="absolute bottom-[-10%] left-[20%] w-[50%] h-[50%] bg-fuchsia-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
 
-      {/* Navbar */}
+      {/* Navbar
       <nav className="relative z-10 container mx-auto px-6 py-6 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <HeartPulse className="h-8 w-8 text-rose-500" />
@@ -45,7 +45,7 @@ export default function LandingPage() {
             Get Started
           </Link>
         </div>
-      </nav>
+      </nav> */}
 
       {/* Hero Section */}
       <main className="relative z-10 container mx-auto px-6 pt-20 pb-32 flex flex-col lg:flex-row items-center gap-12">

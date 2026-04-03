@@ -1,5 +1,7 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+
+import Navbar from "./components/Navbar";
 
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
@@ -9,29 +11,38 @@ import DoctorDashboard from "./pages/DoctorDashboard";
 import AddPatient from "./pages/AddPatient";
 import PatientDetail from "./pages/PatientDetail";
 import DashboardLayout from "./layouts/DashboardLayout";
+import Features from "./pages/Features";
+import HowItWorks from "./pages/HowItWorks";
+import Mission from "./pages/Mission";
 
+     
 function App() {
   return (
     <>
-      <Toaster position="top-center" reverseOrder={false} />
-      <Router>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+      <Toaster position="top-center" />
 
-          {/* Dashboard Routes with Layout (Unprotected for Demo) */}
-          <Route element={<DashboardLayout />}>
-            <Route path="/asha-dashboard" element={<AshaDashboard />} />
-            <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
-            <Route path="/add-patient" element={<AddPatient />} />
-            <Route path="/patient/:id" element={<PatientDetail />} />
-          </Route>
+      <Navbar />
 
-          {/* Fallback route */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
+      <Routes>
+        {/* Public */}
+        <Route path="/features" element={<Features />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/mission" element={<Mission />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+
+        {/* Dashboard Layout */}
+        <Route element={<DashboardLayout />}>
+          <Route path="/asha-dashboard" element={<AshaDashboard />} />
+          <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+          <Route path="/add-patient" element={<AddPatient />} />
+          <Route path="/patient/:id" element={<PatientDetail />} />
+        </Route>
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
     </>
   );
 }
