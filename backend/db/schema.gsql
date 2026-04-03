@@ -1,0 +1,47 @@
+// TigerGraph Schema for Rural Maternal Health Connector
+
+USE GRAPH MaternalHealthGraph
+
+// Define Vertices
+CREATE VERTEX User (
+  PRIMARY_ID id STRING,
+  name STRING,
+  role STRING, // "ASHA", "Doctor", "Admin"
+  password_hash STRING
+)
+
+CREATE VERTEX Patient (
+  PRIMARY_ID id STRING,
+  name STRING,
+  age INT,
+  village STRING,
+  pregnancyMonth INT,
+  riskLevel STRING, // "LOW", "MEDIUM", "HIGH"
+  lastVisitDate DATETIME,
+  complications STRING, // Comma separated issues
+  distanceToHospital INT // Simulated distance in km
+)
+
+CREATE VERTEX Hospital (
+  PRIMARY_ID id STRING,
+  name STRING,
+  location STRING
+)
+
+CREATE VERTEX Visit (
+  PRIMARY_ID id STRING,
+  visitDate DATETIME,
+  notes STRING
+)
+
+// Define Edges
+CREATE DIRECTED EDGE MANAGES (FROM User, TO Patient) // ASHA manages Patient
+CREATE DIRECTED EDGE HAS_VISIT (FROM Patient, TO Visit)
+CREATE DIRECTED EDGE VISITS_HOSPITAL (FROM Patient, TO Hospital)
+CREATE DIRECTED EDGE HANDLES (FROM Hospital, TO Patient)
+
+// Create Graph
+CREATE GRAPH MaternalHealthGraph (
+  User, Patient, Hospital, Visit,
+  MANAGES, HAS_VISIT, VISITS_HOSPITAL, HANDLES
+)

@@ -1,0 +1,55 @@
+// TigerGraph Queries for Rural Maternal Health Connector
+
+USE GRAPH MaternalHealthGraph
+
+CREATE OR REPLACE QUERY DetectHighRisk() FOR GRAPH MaternalHealthGraph {
+  
+  DATETIME thirtyDaysAgo = datetime_sub(now(), INTERVAL 30 DAY);
+
+  Patients = {Patient.*};
+
+  UpdatedPatients = SELECT p FROM Patients:p
+                    POST-ACCUM
+                      IF p.complications != "" THEN
+                        p.riskLevel = "HIGH"
+                      ELSE IF p.pregnancyMonth >= 7 AND p.lastVisitDate < thirtyDaysAgo THEN
+                        p.riskLevel = "HIGH"
+                      ELSE IF p.lastVisitDate < thirtyDaysAgo THEN
+                        p.riskLevel = "MEDIUM"
+                      ELSE IF p.distanceToHospital > 10 THEN
+                        p.riskLevel = "MEDIUM"
+                      ELSE 
+                        p.riskLevel = "LOW"
+                      END;
+
+  PRINT UpdatedPatients;
+}
+
+CREATE OR REPLACE QUERY GetAssignedPatients(STRING ashaId) FOR GRAPH MaternalHealthGraph {
+  Start = {User.*};
+  
+  Patients = SELECT p FROM Start:s -(MANAGES:e)-> Patient:p
+             WHERE s.id == ashaId;
+             
+  PRINT Patients;
+}
+
+CREATE OR REPLACE QUERY GetAllHighRiskPatients() FOR GRAPH MaternalHealthGraph {
+  Start = {Patient.*};
+  
+  HighRisk = SELECT p FROM Start:p
+             WHERE p.riskLevel == "HIGH" OR p.riskLevel == "MEDIUM";
+             
+  PRINT HighRisk;
+}
+
+CREATE OR REPLACE QUERY GetPatientVisits(STRING pId) FOR GRAPH MaternalHealthGraph {
+  Start = {Patient.*};
+  
+  Visits = SELECT v FROM Start:s -(HAS_VISIT:e)-> Visit:v
+           WHERE s.id == pId;
+           
+  PRINT Visits;
+}
+
+INSTALL QUERY ALL
