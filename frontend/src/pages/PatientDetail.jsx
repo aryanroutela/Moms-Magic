@@ -1,21 +1,70 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, MapPin, Calendar, HeartPulse, ShieldAlert, Activity } from "lucide-react";
+import { useState, useEffect } from "react";
+import api from "../services/api";
+import toast from "react-hot-toast";
 
 export default function PatientDetail() {
   const { id } = useParams();
-  
-  // Mock Data
-  const patient = {
-    id, name: "Sunita Devi", age: 24, village: "Rampur", pregnancyMonth: 8, 
-    riskLevel: "HIGH", distanceToHospital: 12, complications: "High BP",
-    ashaAssigned: "Geeta"
+  const [patient, setPatient] = useState(null);
+  const [visits, setVisits] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // DEV: Commented out API call for demo mode
+    /*
+    const fetchPatientData = async () => {
+      try {
+        const patientRes = await api.get("/patients");
+        const found = patientRes.data.find(p => p.id === id || p.v_id === id);
+        
+        if (found) {
+          setPatient({ id: found.v_id, ...found.attributes });
+        } else {
+          const hrRes = await api.get("/patients/high-risk");
+          const hrFound = hrRes.data.find(p => p.id === id || p.v_id === id);
+          if (hrFound) setPatient({ id: hrFound.v_id, ...hrFound.attributes });
+        }
+
+        const visitsRes = await api.get(`/visits/${id}`);
+        setVisits(visitsRes.data.map(v => ({ id: v.v_id, ...v.attributes })));
+      } catch (err) {
+        console.error("Failed to load patient details", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPatientData();
+    */
+
+    // Static Mock Data for Demo Mode
+    setTimeout(() => {
+      setPatient({
+        id: id,
+        name: "Sita Devi",
+        age: 26,
+        village: "Rampur",
+        pregnancyMonth: 7,
+        distanceToHospital: 15,
+        complications: "High Blood Pressure",
+        riskLevel: "HIGH"
+      });
+      setVisits([
+        { visitDate: "2024-03-12T00:00:00Z", notes: "Blood pressure elevated. Prescribed rest and medication." },
+        { visitDate: "2024-02-15T00:00:00Z", notes: "Routine checkup. Iron supplements provided." }
+      ]);
+      setLoading(false);
+    }, 500);
+
+  }, [id]);
+
+  const handleRecordVisit = () => {
+    toast.success("Visit recorded successfully (Demo Mode)!");
   };
 
-  const visits = [
-    { id: "v1", date: "2023-10-01", notes: "Patient feels dizzy. Prescribed rest." },
-    { id: "v1", date: "2023-09-02", notes: "Routine checkup. Everything normal." }
-  ];
+  if (loading) return <div className="p-10 text-center">Loading patient data...</div>;
+  if (!patient) return <div className="p-10 text-center">Patient not found</div>;
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-4xl mx-auto space-y-6">
@@ -28,7 +77,9 @@ export default function PatientDetail() {
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-slate-800">{patient.name}</h1>
             <span className={`px-3 py-1 text-xs font-bold uppercase rounded-full ${
-              patient.riskLevel === 'HIGH' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+              patient.riskLevel === 'HIGH' ? 'bg-red-100 text-red-700' : 
+              patient.riskLevel === 'MEDIUM' ? 'bg-orange-100 text-orange-700' :
+              'bg-green-100 text-green-700'
             }`}>
               {patient.riskLevel} RISK
             </span>
@@ -82,15 +133,17 @@ export default function PatientDetail() {
                 </h3>
              </div>
              <div className="divide-y divide-slate-100">
-               {visits.map((visit, idx) => (
+               {visits.length > 0 ? visits.map((visit, idx) => (
                  <div key={idx} className="p-6 flex flex-col sm:flex-row gap-4 sm:gap-8">
                    <div className="shrink-0 flex items-start gap-2 text-slate-500 font-medium whitespace-nowrap">
                      <Calendar size={18} className="text-pink-400" />
-                     {visit.date}
+                     {visit.visitDate?.substring(0,10) || "Unknown"}
                    </div>
                    <p className="text-slate-700">{visit.notes}</p>
                  </div>
-               ))}
+               )) : (
+                 <div className="p-6 text-center text-slate-500">No visits recorded yet.</div>
+               )}
              </div>
           </div>
         </div>
@@ -100,7 +153,7 @@ export default function PatientDetail() {
           <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-6 text-white shadow-lg">
              <h3 className="font-bold text-lg mb-2 text-white">Record Visit</h3>
              <p className="text-slate-400 text-sm mb-6">Log a new checkup or hospital visit for this patient.</p>
-             <button className="w-full bg-pink-500 hover:bg-pink-400 text-white font-bold py-3 rounded-xl transition-colors">
+             <button onClick={handleRecordVisit} className="w-full bg-pink-500 hover:bg-pink-400 text-white font-bold py-3 rounded-xl transition-colors">
                + Add Visit Record
              </button>
           </div>

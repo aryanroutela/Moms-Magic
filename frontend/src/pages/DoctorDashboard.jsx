@@ -1,13 +1,35 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { AlertCircle, ChevronRight, Activity } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "../services/api";
 
 export default function DoctorDashboard() {
-  const [highRiskPatients, setHighRiskPatients] = useState([
-    { id: "p1", name: "Sunita Devi", village: "Rampur", ashaName: "Geeta", complications: "High BP", riskLevel: "HIGH", lastVisit: "2023-10-01" },
-    { id: "p4", name: "Pooja Singh", village: "Laxmanpur", ashaName: "Sita", complications: "Anemia", riskLevel: "HIGH", lastVisit: "2023-09-15" }
-  ]);
+  const [patients, setPatients] = useState([]);
+  const [stats, setStats] = useState({ highRisk: 0, mediumRisk: 0, totalAlerts: 0 });
+
+  useEffect(() => {
+    // DEV: Commented out API call for demo mode
+    /*
+    const fetchDashboard = async () => {
+      try {
+        const res = await api.get("/dashboard/doctor");
+        setPatients(res.data.patients);
+        setStats(res.data.stats);
+      } catch (err) {
+        console.error("Failed to load doctor dashboard:", err);
+      }
+    };
+    fetchDashboard();
+    */
+
+    setPatients([
+      { id: "1", name: "Sita Devi", complications: "High Blood Pressure", riskLevel: "HIGH", lastVisitDate: "2024-03-12" },
+      { id: "3", name: "Kajal Patel", complications: "Gestational Diabetes", riskLevel: "MEDIUM", lastVisitDate: "2024-03-01" },
+      { id: "5", name: "Bhavna Mishra", complications: "Severe Anemia", riskLevel: "HIGH", lastVisitDate: "2024-02-28" }
+    ]);
+    setStats({ highRisk: 2, mediumRisk: 1, totalAlerts: 3 });
+  }, []);
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
@@ -24,12 +46,12 @@ export default function DoctorDashboard() {
             <h3 className="text-lg font-bold">High Priority Patients</h3>
           </div>
           <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">
-            {highRiskPatients.length} Actions Required
+            {stats.totalAlerts} Actions Required
           </span>
         </div>
         
         <div className="divide-y divide-slate-100">
-          {highRiskPatients.map((patient, idx) => (
+          {patients.map((patient, idx) => (
             <motion.div 
               initial={{ opacity: 0, x: -10 }} 
               animate={{ opacity: 1, x: 0 }} 
@@ -44,8 +66,8 @@ export default function DoctorDashboard() {
                 <div>
                   <h4 className="font-bold text-slate-800 text-lg">{patient.name}</h4>
                   <p className="text-slate-500 text-sm">
-                    <span className="font-semibold text-slate-700">Complication:</span> {patient.complications} • 
-                    <span className="ml-2 font-semibold text-slate-700">ASHA:</span> {patient.ashaName}
+                    <span className="font-semibold text-slate-700">Complication:</span> {patient.complications || "None Documented"} • 
+                    <span className="ml-2 font-semibold text-slate-700">Risk:</span> {patient.riskLevel}
                   </p>
                 </div>
               </div>
@@ -53,7 +75,7 @@ export default function DoctorDashboard() {
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <p className="text-xs text-slate-400 font-medium">Last Visit</p>
-                  <p className="text-sm font-semibold text-slate-700">{patient.lastVisit}</p>
+                  <p className="text-sm font-semibold text-slate-700">{patient.lastVisitDate ? patient.lastVisitDate.substring(0,10) : "N/A"}</p>
                 </div>
                 
                 <Link to={`/patient/${patient.id}`} className="px-4 py-2 bg-pink-50 text-pink-600 hover:bg-pink-600 hover:text-white font-medium rounded-lg transition-colors flex items-center gap-2 border border-pink-100">
@@ -64,9 +86,9 @@ export default function DoctorDashboard() {
             </motion.div>
           ))}
           
-          {highRiskPatients.length === 0 && (
+          {patients.length === 0 && (
             <div className="p-8 text-center text-slate-500">
-              No high-risk patients currently require attention.
+              No high-risk patients currently require attention. Excellent!
             </div>
           )}
         </div>

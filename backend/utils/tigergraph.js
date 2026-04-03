@@ -3,26 +3,22 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const { TIGERGRAPH_HOST, TIGERGRAPH_GRAPHNAME, TIGERGRAPH_TOKEN } = process.env;
+const { TIGERGRAPH_HOST, TIGERGRAPH_GRAPHNAME } = process.env;
+const TIGERGRAPH_TOKEN = (process.env.TIGERGRAPH_TOKEN || "").trim().replace(/['"]/g, "");
 
-const tgClient = axios.create({
-  baseURL: `${TIGERGRAPH_HOST}/restpp/graph/${TIGERGRAPH_GRAPHNAME}`,
-  headers: {
-    Authorization: `Bearer ${TIGERGRAPH_TOKEN}`,
-    "Content-Type": "application/json",
-  },
-});
+// Using explicit axios calls instead of an axios instance to avoid any URL concatenation issues
 
 export const tgQuery = async (queryName, params = {}) => {
   try {
     const response = await axios.get(`${TIGERGRAPH_HOST}/restpp/query/${TIGERGRAPH_GRAPHNAME}/${queryName}`, {
-      headers: { Authorization: `Bearer ${TIGERGRAPH_TOKEN}` },
+      headers: { Authorization: `TigerGraph ${TIGERGRAPH_TOKEN}` },
       params,
     });
     return response.data.results;
   } catch (error) {
-    console.error(`TigerGraph Query Error (${queryName}):`, error?.response?.data || error.message);
-    throw error;
+    console.error(`TigerGraph Query Error (${queryName}):`, error.response?.data?.message || error.message);
+    if (error.response?.data) console.error(`Error Code:`, error.response.data.code);
+    throw { message: error.response?.data?.message || "TigerGraph Query Failed", code: error.response?.data?.code || 500 };
   }
 };
 
@@ -35,11 +31,21 @@ export const tgUpsertVertex = async (vertexType, vertexId, attributes) => {
         },
       },
     };
-    const response = await tgClient.post("/vertices", payload);
+    const response = await axios.post(
+      `${TIGERGRAPH_HOST}/restpp/graph/${TIGERGRAPH_GRAPHNAME}`,
+      payload,
+      {
+        headers: {
+          Authorization: `TigerGraph ${TIGERGRAPH_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
     return response.data;
   } catch (error) {
-    console.error("TigerGraph Upsert Error:", error?.response?.data || error.message);
-    throw error;
+    console.error("TigerGraph Upsert Error:", error.response?.data?.message || error.message);
+    if (error.response?.data) console.error(`Error Code:`, error.response.data.code);
+    throw { message: error.response?.data?.message || "TigerGraph Upsert Failed", code: error.response?.data?.code || 500 };
   }
 };
 
@@ -49,7 +55,7 @@ export const tgUpsertEdge = async (sourceType, sourceId, edgeType, targetType, t
       edges: {
         [sourceType]: {
           [sourceId]: {
-            [edgeType]: {
+             [edgeType]: {
               [targetType]: {
                 [targetId]: attributes,
               },
@@ -58,12 +64,21 @@ export const tgUpsertEdge = async (sourceType, sourceId, edgeType, targetType, t
         },
       },
     };
-    const response = await tgClient.post("/edges", payload);
+    const response = await axios.post(
+      `${TIGERGRAPH_HOST}/restpp/graph/${TIGERGRAPH_GRAPHNAME}`,
+      payload,
+      {
+        headers: {
+          Authorization: `TigerGraph ${TIGERGRAPH_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
     return response.data;
   } catch (error) {
-    console.error("TigerGraph Edge Error:", error?.response?.data || error.message);
-    throw error;
+    console.error("TigerGraph Edge Error:", error.response?.data?.message || error.message);
+    if (error.response?.data) console.error(`Error Code:`, error.response.data.code);
+    throw { message: error.response?.data?.message || "TigerGraph Edge Upsert Failed", code: error.response?.data?.code || 500 };
   }
 };
 
-export default tgClient;

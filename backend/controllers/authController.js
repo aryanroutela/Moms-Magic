@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { v4 as uuidv4 } from "uuid";
-import { tgUpsertVertex, tgQuery } from "../utils/tigergraph.js";
+import { tgUpsertVertex } from "../utils/tigergraph.js";
 
 const generateToken = (id, role) => {
   return jwt.sign({ id, role }, process.env.JWT_SECRET, {
@@ -35,18 +35,17 @@ export const signup = async (req, res) => {
       token: generateToken(id, role),
     });
   } catch (error) {
-    res.status(500).json({ message: "Failed to register user", error: error.message });
+    res.status(500).json({ message: "Failed to register user", error });
   }
 };
 
 export const login = async (req, res) => {
   try {
     const { id, password } = req.body;
+    const TIGERGRAPH_TOKEN = (process.env.TIGERGRAPH_TOKEN || "").trim().replace(/['"]/g, "");
     
-    // In TigerGraph, fetching a vertex directly: we need a query or REST call.
-    // For simplicity, we assume we have a query or we just fetch vertex REST
     const response = await fetch(`${process.env.TIGERGRAPH_HOST}/restpp/graph/${process.env.TIGERGRAPH_GRAPHNAME}/vertices/User/${id}`, {
-      headers: { Authorization: `Bearer ${process.env.TIGERGRAPH_TOKEN}` }
+      headers: { Authorization: `TigerGraph ${TIGERGRAPH_TOKEN}` }
     });
     
     const data = await response.json();
@@ -69,6 +68,6 @@ export const login = async (req, res) => {
       token: generateToken(user.id, user.role),
     });
   } catch (error) {
-    res.status(500).json({ message: "Login failed", error: error.message });
+    res.status(500).json({ message: "Login failed", error: error.message || error });
   }
 };

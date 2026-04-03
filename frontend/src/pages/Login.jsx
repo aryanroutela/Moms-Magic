@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HeartPulse } from "lucide-react";
-import axios from "axios";
+import api from "../services/api";
+import toast from "react-hot-toast";
 
 export default function Login() {
   const [formData, setFormData] = useState({ id: "", password: "" });
@@ -12,21 +13,25 @@ export default function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      // In a real app we'd call our Node API
-      // const res = await axios.post("http://localhost:5000/api/auth/login", formData);
-      // Mock for now until backend is running:
-      const res = { 
-        data: { id: formData.id, role: formData.id.includes("doc") ? "Doctor" : "ASHA", token: "mock", name: "Test User" }
-      }; // mock override for demo if backend isn't up
+      // DEV: Commented out API call for demo mode
+      // const res = await api.post("/auth/login", formData);
+      // localStorage.setItem("token", res.data.token);
+      // localStorage.setItem("role", res.data.role);
+      // localStorage.setItem("name", res.data.name);
       
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("role", res.data.role);
-      localStorage.setItem("name", res.data.name);
+      const role = formData.id.toLowerCase().includes("doc") ? "Doctor" : "ASHA";
+      localStorage.setItem("token", "dummy-demo-token");
+      localStorage.setItem("role", role);
+      localStorage.setItem("name", formData.id || "Demo User");
       
+      toast.success("Login successful (Demo Mode)!");
       window.dispatchEvent(new Event("storage"));
-      navigate("/");
+      
+      setTimeout(() => {
+        navigate("/");
+      }, 800);
     } catch (err) {
-      setError("Invalid credentials");
+      setError(err.response?.data?.message || "Invalid credentials");
     }
   };
 

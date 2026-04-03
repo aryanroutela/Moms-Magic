@@ -2,15 +2,27 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HeartPulse } from "lucide-react";
+import api from "../services/api";
+import toast from "react-hot-toast";
 
 export default function Signup() {
   const [formData, setFormData] = useState({ name: "", role: "ASHA", password: "" });
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-    // API Call goes here
-    navigate("/login");
+    try {
+      // DEV: Commented out API call for demo mode
+      // await api.post("/auth/signup", formData);
+      toast.success("Account created successfully (Demo Mode)!");
+      
+      setTimeout(() => {
+        navigate("/login");
+      }, 1000);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create account");
+    }
   };
 
   return (
@@ -25,6 +37,8 @@ export default function Signup() {
         </div>
         <h1 className="text-2xl font-bold text-center text-slate-800 mb-2">Join Platform</h1>
         <p className="text-center text-slate-500 mb-8">Create an account to manage care</p>
+
+        {error && <div className="bg-red-50 text-red-500 p-3 rounded-xl mb-4 text-sm text-center">{error}</div>}
 
         <form onSubmit={handleSignup} className="space-y-4">
           <div>
@@ -41,6 +55,7 @@ export default function Signup() {
             <label className="block text-sm font-medium text-slate-700 mb-1">Role</label>
             <select 
               className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-all bg-white"
+              value={formData.role}
               onChange={e => setFormData({...formData, role: e.target.value})}
             >
               <option value="ASHA">ASHA Worker</option>
